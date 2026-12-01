@@ -5,7 +5,7 @@
 %global __requires_exclude ^/usr/bin/(node|pwsh|python3)$
 
 Name:           openchamber-cli
-Version:        2.8.1
+Version:        2.8.2
 Release:        2%{?dist}
 Summary:        OpenChamber Web Server and CLI
 License:        MIT
@@ -28,7 +28,7 @@ OpenChamber 2.8.1 the web package bundles its own OpenCode server, so no
 separate OpenCode installation is required.
 
 %prep
-echo "07c248f9779dbf02cd91b9ed2728291a3885e02af7eacfa8303ed80c131398ae  %{SOURCE0}" | sha256sum --check
+echo "737df11f29abfa045fa981ddbf4569952f6b91a957728829337a1616ed28ec53  %{SOURCE0}" | sha256sum --check
 mkdir -p package
 tar -xzf %{SOURCE0} --strip-components=1 -C package
 
@@ -65,6 +65,9 @@ node-24 %{buildroot}%{_prefix}/lib/openchamber-web/build/bin/cli.js --help >/dev
 %license %{_datadir}/licenses/%{name}/LICENSE
 
 %changelog
+* Tue Dec 01 2026 OpenChamber COPR <noreply@github.com> - 2.8.2-2
+- Update web CLI to v2.8.2; run on system Node.js 24 (nodejs24)
+
 * Fri Nov 27 2026 OpenChamber COPR <noreply@github.com> - 2.8.1-2
 - Fix Fedora 43 build: invoke npm via node-24 and the versioned
   /usr/lib/node_modules_24 path (nodejs24-npm ships no unversioned
