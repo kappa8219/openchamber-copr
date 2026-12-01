@@ -65,7 +65,7 @@ node-24 %{buildroot}%{_prefix}/lib/openchamber-web/build/bin/cli.js --help >/dev
 %license %{_datadir}/licenses/%{name}/LICENSE
 
 %changelog
-* Tue Dec 01 2026 OpenChamber COPR <noreply@github.com> - 2.8.2-1
+* Tue Dec 01 2026 OpenChamber COPR <noreply@github.com> - 2.8.2-2
 - Update web CLI to v2.8.2; run on system Node.js 24 (nodejs24)
 
 * Fri Nov 27 2026 OpenChamber COPR <noreply@github.com> - 2.8.1-2
