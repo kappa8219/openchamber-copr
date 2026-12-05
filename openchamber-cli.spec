@@ -9,7 +9,7 @@
 
 Name:           openchamber-cli
 Version:        2.9.0
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        OpenChamber Web Server and CLI
 License:        MIT
 URL:            https://openchamber.dev/
@@ -56,7 +56,7 @@ chmod 0755 %{buildroot}%{_bindir}/openchamber-cli
 
 find %{buildroot} -mindepth 1 \( -type f -o -type l \) \
     ! -path '%{buildroot}%{_datadir}/licenses/%{name}/LICENSE' \
-    -printf '/%%P\n' | sort -u > %{name}.files
+    -printf '"/%%P"\n' | sort -u > %{name}.files
 
 %check
 node-24 --version
@@ -67,6 +67,11 @@ node-24 %{buildroot}%{_prefix}/lib/openchamber-web/build/bin/cli.js --help >/dev
 %license %{_datadir}/licenses/%{name}/LICENSE
 
 %changelog
+* Sat Dec 05 2026 OpenChamber COPR <noreply@github.com> - 2.9.0-4
+- Quote paths in the generated %files list: upstream 2.9.0 ships an espeak
+  voice file named "Mr serious" (with a space), which rpm parsed as a file
+  attribute and rejected with 'File must begin with "/"'
+
 * Sat Dec 05 2026 OpenChamber COPR <noreply@github.com> - 2.9.0-3
 - Skip check-rpaths: upstream 2.9.0 bundles piper-phonemize.node with a
   RUNPATH pointing into the upstream CI builder

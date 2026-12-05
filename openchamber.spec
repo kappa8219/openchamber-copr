@@ -7,7 +7,7 @@
 
 Name:           openchamber
 Version:        2.9.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Desktop runtime for OpenChamber
 License:        MIT
 URL:            https://openchamber.dev/
@@ -26,7 +26,7 @@ echo "0114e18f0dfc7621b7bdd70199b72f0ead66016463c04d0cd9498e82fbe9af5a  %{SOURCE
 
 %install
 rpm2cpio %{SOURCE0} | cpio --extract --make-directories --quiet --directory %{buildroot}
-find %{buildroot} -mindepth 1 \( -type f -o -type l \) -printf '/%%P\n' | sort > %{name}.files
+find %{buildroot} -mindepth 1 \( -type f -o -type l \) -printf '"/%%P"\n' | sort > %{name}.files
 
 %check
 desktop-file-validate %{buildroot}%{_datadir}/applications/openchamber.desktop
@@ -34,6 +34,11 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/openchamber.desktop
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 05 2026 OpenChamber COPR <noreply@github.com> - 2.9.0-3
+- Quote paths in the generated %files list: upstream 2.9.0 ships an espeak
+  voice file named "Mr serious" (with a space), which rpm parsed as a file
+  attribute and rejected with 'File must begin with "/"'
+
 * Sat Dec 05 2026 OpenChamber COPR <noreply@github.com> - 2.9.0-2
 - Skip check-rpaths: upstream 2.9.0 bundles piper-phonemize.node with a
   RUNPATH pointing into the upstream CI builder
