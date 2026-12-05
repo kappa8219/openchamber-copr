@@ -49,19 +49,24 @@ jobs:
           COPR_USERNAME: ${{ secrets.COPR_USERNAME }}
         run: |
           project="$COPR_USERNAME/OpenChamber"
+          # Only use chroots that Copr currently offers (e.g. Fedora 45 may not exist yet)
+          available="$(python3 -c 'from copr.v3 import Client; print(" ".join(Client.create_from_config_file().mock_chroot_proxy.get_list()))')"
+          chroots=""
+          for c in fedora-43-x86_64 fedora-44-x86_64 fedora-45-x86_64 fedora-rawhide-x86_64; do
+            case " $available " in *" $c "*) chroots="$chroots $c" ;; esac
+          done
+          if [ -z "$chroots" ]; then
+            echo "No requested chroots are available in Copr" >&2
+            exit 1
+          fi
+          echo "COPR_CHROOTS=$chroots" >> "$GITHUB_ENV"
+          chroot_args=""
+          for c in $chroots; do chroot_args="$chroot_args --chroot $c"; done
           if ! copr-cli get "$project" >/dev/null 2>&1; then
-            copr-cli create OpenChamber \
-              --chroot fedora-43-x86_64 \
-              --chroot fedora-44-x86_64 \
-              --chroot fedora-45-x86_64 \
-              --chroot fedora-rawhide-x86_64 \
+            copr-cli create OpenChamber $chroot_args \
               --description "Source builds of OpenChamber for Fedora"
           fi
-          copr-cli modify "$project" \
-            --chroot fedora-43-x86_64 \
-            --chroot fedora-44-x86_64 \
-            --chroot fedora-45-x86_64 \
-            --chroot fedora-rawhide-x86_64
+          copr-cli modify "$project" $chroot_args
 
       - name: Submit Fedora Copr SCM builds
         env:
@@ -75,10 +80,7 @@ jobs:
             --method make_srpm \
             --enable-net on \
             --nowait \
-            -r fedora-43-x86_64 \
-            -r fedora-44-x86_64 \
-            -r fedora-45-x86_64 \
-            -r fedora-rawhide-x86_64
+            $(for c in $COPR_CHROOTS; do printf -- "-r %s " "$c"; done)
 
           copr-cli buildscm "$COPR_USERNAME/OpenChamber" \
             --clone-url https://github.com/${{ github.repository }}.git \
@@ -88,7 +90,4 @@ jobs:
             --method make_srpm \
             --enable-net on \
             --nowait \
-            -r fedora-43-x86_64 \
-            -r fedora-44-x86_64 \
-            -r fedora-45-x86_64 \
-            -r fedora-rawhide-x86_64
+            $(for c in $COPR_CHROOTS; do printf -- "-r %s " "$c"; done)
