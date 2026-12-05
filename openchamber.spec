@@ -1,10 +1,13 @@
 %global debug_package %{nil}
 %global __requires_exclude_from ^/opt/OpenChamber/resources/app\.asar\.unpacked/.*$
 %global __strip /bin/true
+# Upstream ships prebuilt native modules (e.g. piper-phonemize.node in 2.9.0)
+# whose RUNPATH points into the upstream CI builder; skip check-rpaths
+%global __brp_check_rpaths %{nil}
 
 Name:           openchamber
 Version:        2.9.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Desktop runtime for OpenChamber
 License:        MIT
 URL:            https://openchamber.dev/
@@ -22,7 +25,6 @@ OpenChamber desktop application, repackaged from the official upstream RPM.
 echo "0114e18f0dfc7621b7bdd70199b72f0ead66016463c04d0cd9498e82fbe9af5a  %{SOURCE0}" | sha256sum --check
 
 %install
-export QA_RPATHS=0x12
 rpm2cpio %{SOURCE0} | cpio --extract --make-directories --quiet --directory %{buildroot}
 find %{buildroot} -mindepth 1 \( -type f -o -type l \) -printf '/%%P\n' | sort > %{name}.files
 
@@ -32,6 +34,10 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/openchamber.desktop
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 05 2026 OpenChamber COPR <noreply@github.com> - 2.9.0-2
+- Skip check-rpaths: upstream 2.9.0 bundles piper-phonemize.node with a
+  RUNPATH pointing into the upstream CI builder
+
 * Sat Dec 05 2026 OpenChamber COPR <noreply@github.com> - 2.9.0-1
 - Update to OpenChamber 2.9.0
 
