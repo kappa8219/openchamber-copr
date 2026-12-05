@@ -5,7 +5,7 @@
 %global __requires_exclude ^/usr/bin/(node|pwsh|python3)$
 
 Name:           openchamber-cli
-Version:        2.8.2
+Version:        2.9.0
 Release:        2%{?dist}
 Summary:        OpenChamber Web Server and CLI
 License:        MIT
@@ -28,7 +28,7 @@ OpenChamber 2.8.1 the web package bundles its own OpenCode server, so no
 separate OpenCode installation is required.
 
 %prep
-echo "737df11f29abfa045fa981ddbf4569952f6b91a957728829337a1616ed28ec53  %{SOURCE0}" | sha256sum --check
+echo "b7701b4ef4ce70f7ac4e95c0f2c1347279cd1a39ebcfd8fd0551493e2d95683e  %{SOURCE0}" | sha256sum --check
 mkdir -p package
 tar -xzf %{SOURCE0} --strip-components=1 -C package
 
@@ -65,6 +65,9 @@ node-24 %{buildroot}%{_prefix}/lib/openchamber-web/build/bin/cli.js --help >/dev
 %license %{_datadir}/licenses/%{name}/LICENSE
 
 %changelog
+* Sat Dec 05 2026 OpenChamber COPR <noreply@github.com> - 2.9.0-2
+- Update web CLI to v2.9.0; run on system Node.js 24 (nodejs24)
+
 * Tue Dec 01 2026 OpenChamber COPR <noreply@github.com> - 2.8.2-2
 - Update web CLI to v2.8.2; run on system Node.js 24 (nodejs24)
 
