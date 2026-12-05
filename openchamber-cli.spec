@@ -3,10 +3,13 @@
 %global __provides_exclude_from ^/usr/lib/openchamber-web/node_modules/.*$
 %global __requires_exclude_from ^/usr/lib/openchamber-web/node_modules/.*$
 %global __requires_exclude ^/usr/bin/(node|pwsh|python3)$
+# Upstream ships prebuilt native modules (e.g. piper-phonemize.node in 2.9.0)
+# whose RUNPATH points into the upstream CI builder; skip check-rpaths
+%global __brp_check_rpaths %{nil}
 
 Name:           openchamber-cli
 Version:        2.9.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        OpenChamber Web Server and CLI
 License:        MIT
 URL:            https://openchamber.dev/
@@ -39,7 +42,6 @@ cd package
 node-24 /usr/lib/node_modules_24/npm/bin/npm-cli.js install --omit=dev --ignore-scripts --no-audit --no-fund
 
 %install
-export QA_RPATHS=0x12
 mkdir -p %{buildroot}%{_prefix}/lib/openchamber-web
 mkdir -p %{buildroot}%{_bindir}
 cp -a package/. %{buildroot}%{_prefix}/lib/openchamber-web/
@@ -65,6 +67,10 @@ node-24 %{buildroot}%{_prefix}/lib/openchamber-web/build/bin/cli.js --help >/dev
 %license %{_datadir}/licenses/%{name}/LICENSE
 
 %changelog
+* Sat Dec 05 2026 OpenChamber COPR <noreply@github.com> - 2.9.0-3
+- Skip check-rpaths: upstream 2.9.0 bundles piper-phonemize.node with a
+  RUNPATH pointing into the upstream CI builder
+
 * Sat Dec 05 2026 OpenChamber COPR <noreply@github.com> - 2.9.0-2
 - Update web CLI to v2.9.0; run on system Node.js 24 (nodejs24)
 
