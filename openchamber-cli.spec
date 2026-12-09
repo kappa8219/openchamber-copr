@@ -8,7 +8,7 @@
 %global __brp_check_rpaths %{nil}
 
 Name:           openchamber-cli
-Version:        2.9.0
+Version:        2.9.1
 Release:        4%{?dist}
 Summary:        OpenChamber Web Server and CLI
 License:        MIT
@@ -31,7 +31,7 @@ OpenChamber 2.8.1 the web package bundles its own OpenCode server, so no
 separate OpenCode installation is required.
 
 %prep
-echo "b7701b4ef4ce70f7ac4e95c0f2c1347279cd1a39ebcfd8fd0551493e2d95683e  %{SOURCE0}" | sha256sum --check
+echo "d2413570832ad48259e58c4e34fae85b512e53cd6bc999a87d2376b1efa9f5ba  %{SOURCE0}" | sha256sum --check
 mkdir -p package
 tar -xzf %{SOURCE0} --strip-components=1 -C package
 
@@ -67,6 +67,9 @@ node-24 %{buildroot}%{_prefix}/lib/openchamber-web/build/bin/cli.js --help >/dev
 %license %{_datadir}/licenses/%{name}/LICENSE
 
 %changelog
+* Wed Dec 09 2026 OpenChamber COPR <noreply@github.com> - 2.9.1-1
+- Update web CLI to v2.9.1; run on system Node.js 24 (nodejs24)
+
 * Sat Dec 05 2026 OpenChamber COPR <noreply@github.com> - 2.9.0-4
 - Quote paths in the generated %files list: upstream 2.9.0 ships an espeak
   voice file named "Mr serious" (with a space), which rpm parsed as a file

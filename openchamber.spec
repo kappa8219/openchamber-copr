@@ -6,7 +6,7 @@
 %global __brp_check_rpaths %{nil}
 
 Name:           openchamber
-Version:        2.9.0
+Version:        2.9.1
 Release:        3%{?dist}
 Summary:        Desktop runtime for OpenChamber
 License:        MIT
@@ -22,7 +22,7 @@ BuildRequires:  rpm
 OpenChamber desktop application, repackaged from the official upstream RPM.
 
 %prep
-echo "0114e18f0dfc7621b7bdd70199b72f0ead66016463c04d0cd9498e82fbe9af5a  %{SOURCE0}" | sha256sum --check
+echo "9b4822e84b50feb68ebe29e56eb937214c561a747592620ea5fd06f520c1d7b3  %{SOURCE0}" | sha256sum --check
 
 %install
 rpm2cpio %{SOURCE0} | cpio --extract --make-directories --quiet --directory %{buildroot}
@@ -34,6 +34,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/openchamber.desktop
 %files -f %{name}.files
 
 %changelog
+* Wed Dec 09 2026 OpenChamber COPR <noreply@github.com> - 2.9.1-1
+- Update to OpenChamber 2.9.1
+
 * Sat Dec 05 2026 OpenChamber COPR <noreply@github.com> - 2.9.0-3
 - Quote paths in the generated %files list: upstream 2.9.0 ships an espeak
   voice file named "Mr serious" (with a space), which rpm parsed as a file
