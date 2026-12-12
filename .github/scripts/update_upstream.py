@@ -16,6 +16,7 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parents[2]
 API_URL = "https://api.github.com/repos/openchamber/openchamber/releases/latest"
 ASSET_BASE = "https://github.com/openchamber/openchamber/releases/download/"
+SOURCE_ARCHIVE_BASE = "https://github.com/openchamber/openchamber/archive/refs/tags/"
 ASSET_NAMES = (
     "OpenChamber-{version}-linux-x86_64.rpm",
     "openchamber-web-{version}.tgz",
@@ -32,8 +33,8 @@ def request(url: str):
 
 
 def sha256(url: str) -> str:
-    if not url.startswith(ASSET_BASE):
-        raise ValueError(f"Unexpected upstream asset URL: {url}")
+    if not url.startswith((ASSET_BASE, SOURCE_ARCHIVE_BASE)):
+        raise ValueError(f"Unexpected upstream source URL: {url}")
     digest = hashlib.sha256()
     with request(url) as response:
         while chunk := response.read(1024 * 1024):
@@ -99,6 +100,7 @@ def main() -> int:
 
     desktop_hash = sha256(asset_urls[ASSET_NAMES[0].format(version=version)])
     cli_hash = sha256(asset_urls[ASSET_NAMES[1].format(version=version)])
+    account_core_hash = sha256(f"{SOURCE_ARCHIVE_BASE}v{version}.tar.gz")
     date = datetime.now(timezone.utc).strftime("%a %b %d %Y")
 
     desktop_spec = replace_once(
@@ -124,6 +126,12 @@ def main() -> int:
         r'^(echo ")[0-9a-f]{64}(  %\{SOURCE0\}" \| sha256sum --check)$',
         rf"\g<1>{cli_hash}\g<2>",
         "CLI source checksum",
+    )
+    cli_spec = replace_once(
+        cli_spec,
+        r'^(echo ")[0-9a-f]{64}(  %\{SOURCE2\}" \| sha256sum --check)$',
+        rf"\g<1>{account_core_hash}\g<2>",
+        "account-core source checksum",
     )
     makefile = replace_once(
         makefile,
