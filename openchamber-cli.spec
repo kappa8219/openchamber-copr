@@ -9,12 +9,13 @@
 
 Name:           openchamber-cli
 Version:        2.10.0
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        OpenChamber Web Server and CLI
 License:        MIT
 URL:            https://openchamber.dev/
 Source0:        https://github.com/openchamber/openchamber/releases/download/v%{version}/openchamber-web-%{version}.tgz
 Source1:        LICENSE-%{version}
+Source2:        https://github.com/openchamber/openchamber/archive/refs/tags/v%{version}.tar.gz
 ExclusiveArch:  x86_64
 
 Requires:       nodejs24
@@ -32,11 +33,30 @@ separate OpenCode installation is required.
 
 %prep
 echo "26395bb9bcbc30ed2c95d34bab9c3a7b61375d4865fc6b3a0502bf674d3a7a37  %{SOURCE0}" | sha256sum --check
+echo "862d165aa81f6499eb11ab2ba5f12e60eb26578420eee2bbb5d775bd3c607c2e  %{SOURCE2}" | sha256sum --check
 mkdir -p package
 tar -xzf %{SOURCE0} --strip-components=1 -C package
+mkdir -p account-core-src
+tar -xzf %{SOURCE2} --strip-components=2 -C account-core-src \
+    openchamber-%{version}/packages/account-core
 
 %build
 cd package
+# account-core is a private upstream workspace package, so build it from the
+# tagged source instead of trying to fetch it from the public npm registry.
+node-24 /usr/lib/node_modules_24/npm/bin/npm-cli.js install \
+    --prefix ../account-core-src/account-core \
+    --omit=dev --ignore-scripts --no-audit --no-fund --no-save typescript@7.0.2
+node-24 ../account-core-src/account-core/node_modules/typescript/bin/tsc \
+    -p ../account-core-src/account-core/tsconfig.build.json
+mkdir -p vendor/account-core
+cp ../account-core-src/account-core/package.json vendor/account-core/
+cp -a ../account-core-src/account-core/dist ../account-core-src/account-core/vectors \
+    vendor/account-core/
+
+# The prebuilt web tarball incorrectly lists the private workspace package as
+# a devDependency. Make the locally built runtime module an explicit file dep.
+node-24 -e 'const fs = require("node:fs"); const p = JSON.parse(fs.readFileSync("package.json", "utf8")); delete p.devDependencies["@openchamber/account-core"]; p.dependencies["@openchamber/account-core"] = "file:./vendor/account-core"; fs.writeFileSync("package.json", JSON.stringify(p, null, 2) + "\n");'
 # nodejs24-npm ships npm-24 only on Fedora 43 and /usr/bin/npm on 44+;
 # invoke the versioned npm library through node-24 on every release
 node-24 /usr/lib/node_modules_24/npm/bin/npm-cli.js install --omit=dev --ignore-scripts --no-audit --no-fund
@@ -60,6 +80,8 @@ find %{buildroot} -mindepth 1 \( -type f -o -type l \) \
 
 %check
 node-24 --version
+(cd %{buildroot}%{_prefix}/lib/openchamber-web && \
+    node-24 --input-type=module -e 'await import("@openchamber/account-core")')
 node-24 %{buildroot}%{_prefix}/lib/openchamber-web/build/bin/cli.js --version | grep -Fx '%{version}'
 node-24 %{buildroot}%{_prefix}/lib/openchamber-web/build/bin/cli.js --help >/dev/null
 
@@ -67,6 +89,10 @@ node-24 %{buildroot}%{_prefix}/lib/openchamber-web/build/bin/cli.js --help >/dev
 %license %{_datadir}/licenses/%{name}/LICENSE
 
 %changelog
+* Sat Dec 12 2026 OpenChamber COPR <noreply@github.com> - 2.10.0-5
+- Build the private account-core workspace package from the tagged source
+- Install account-core as a local runtime dependency for the web CLI
+
 * Sat Dec 12 2026 OpenChamber COPR <noreply@github.com> - 2.10.0-1
 - Update web CLI to v2.10.0; run on system Node.js 24 (nodejs24)
 
