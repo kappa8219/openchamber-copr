@@ -1,5 +1,5 @@
 spec ?= ../openchamber.spec
-version := 2.10.2
+version := 2.11.0
 license_source := LICENSE-$(version)
 
 ifeq ($(notdir $(spec)),openchamber-cli.spec)
