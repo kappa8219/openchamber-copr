@@ -6,7 +6,7 @@
 %global __brp_check_rpaths %{nil}
 
 Name:           openchamber
-Version:        2.10.2
+Version:        2.11.0
 Release:        3%{?dist}
 Summary:        Desktop runtime for OpenChamber
 License:        MIT
@@ -22,7 +22,7 @@ BuildRequires:  rpm
 OpenChamber desktop application, repackaged from the official upstream RPM.
 
 %prep
-echo "784831d77564de87937cc9ba40fc7a1be3b1ebd30b9dcd7a33b7f449b4ef5ee7  %{SOURCE0}" | sha256sum --check
+echo "8613c049527d20763003faeb30d1bfa9e287ddc8c77ba3953a6c38cf526404ed  %{SOURCE0}" | sha256sum --check
 
 %install
 rpm2cpio %{SOURCE0} | cpio --extract --make-directories --quiet --directory %{buildroot}
@@ -34,6 +34,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/openchamber.desktop
 %files -f %{name}.files
 
 %changelog
+* Sat Dec 19 2026 OpenChamber COPR <noreply@github.com> - 2.11.0-1
+- Update to OpenChamber 2.11.0
+
 * Thu Dec 17 2026 OpenChamber COPR <noreply@github.com> - 2.10.2-1
 - Update to OpenChamber 2.10.2
 
