@@ -1,5 +1,8 @@
 # OpenChamber COPR packaging
 
+[![OpenChamber COPR build status](https://copr.fedorainfracloud.org/coprs/ok8219/OpenChamber/package/openchamber/status_image/last_build.png)](https://copr.fedorainfracloud.org/coprs/ok8219/OpenChamber/package/openchamber/)
+[![OpenChamber CLI COPR build status](https://copr.fedorainfracloud.org/coprs/ok8219/OpenChamber/package/openchamber-cli/status_image/last_build.png)](https://copr.fedorainfracloud.org/coprs/ok8219/OpenChamber/package/openchamber-cli/)
+
 This repository publishes two x86_64 packages from OpenChamber to the
 `OpenChamber` COPR project:
 
