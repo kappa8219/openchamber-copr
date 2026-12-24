@@ -63,10 +63,10 @@ node-24 /usr/lib/node_modules_24/npm/bin/npm-cli.js install --omit=dev --ignore-
 
 # The bundled psychoscript package declares Acorn as a dependency, but the
 # upstream web tarball does not include that nested bundled dependency. npm
-# leaves an empty directory in its place, which makes Node resolve a missing
-# node_modules/psychoscript/node_modules/acorn/index.js at runtime.
+# leaves an incomplete directory in its place, so vendor a real copy instead
+# of relying on a symlink that may not survive RPM packaging.
 rm -rf node_modules/psychoscript/node_modules/acorn
-ln -s ../../acorn node_modules/psychoscript/node_modules/acorn
+cp -a node_modules/acorn node_modules/psychoscript/node_modules/acorn
 
 %install
 mkdir -p %{buildroot}%{_prefix}/lib/openchamber-web
