@@ -61,6 +61,13 @@ node-24 -e 'const fs = require("node:fs"); const p = JSON.parse(fs.readFileSync(
 # invoke the versioned npm library through node-24 on every release
 node-24 /usr/lib/node_modules_24/npm/bin/npm-cli.js install --omit=dev --ignore-scripts --no-audit --no-fund
 
+# The bundled psychoscript package declares Acorn as a dependency, but the
+# upstream web tarball does not include that nested bundled dependency. npm
+# leaves an empty directory in its place, which makes Node resolve a missing
+# node_modules/psychoscript/node_modules/acorn/index.js at runtime.
+rm -rf node_modules/psychoscript/node_modules/acorn
+ln -s ../../acorn node_modules/psychoscript/node_modules/acorn
+
 %install
 mkdir -p %{buildroot}%{_prefix}/lib/openchamber-web
 mkdir -p %{buildroot}%{_bindir}
@@ -82,6 +89,8 @@ find %{buildroot} -mindepth 1 \( -type f -o -type l \) \
 node-24 --version
 (cd %{buildroot}%{_prefix}/lib/openchamber-web && \
     node-24 --input-type=module -e 'await import("@openchamber/account-core")')
+(cd %{buildroot}%{_prefix}/lib/openchamber-web && \
+    node-24 --input-type=module -e 'await import("psychoscript")')
 node-24 %{buildroot}%{_prefix}/lib/openchamber-web/build/bin/cli.js --version | grep -Fx '%{version}'
 node-24 %{buildroot}%{_prefix}/lib/openchamber-web/build/bin/cli.js --help >/dev/null
 
