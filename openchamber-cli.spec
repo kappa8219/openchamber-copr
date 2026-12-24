@@ -60,6 +60,10 @@ node-24 -e 'const fs = require("node:fs"); const p = JSON.parse(fs.readFileSync(
 # nodejs24-npm ships npm-24 only on Fedora 43 and /usr/bin/npm on 44+;
 # invoke the versioned npm library through node-24 on every release
 node-24 /usr/lib/node_modules_24/npm/bin/npm-cli.js install --omit=dev --ignore-scripts --no-audit --no-fund
+# psychoscript is bundled without its nested Acorn dependency, and npm does
+# not install that dependency from the bundled package metadata.
+node-24 /usr/lib/node_modules_24/npm/bin/npm-cli.js install --omit=dev \
+    --ignore-scripts --no-audit --no-fund --no-save acorn@8.16.0
 
 # The bundled psychoscript package declares Acorn as a dependency, but the
 # upstream web tarball does not include that nested bundled dependency. npm
